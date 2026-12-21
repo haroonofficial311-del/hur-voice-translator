@@ -49,6 +49,7 @@ fun HurApp() {
                     when (tab) {
                         Tab.Home -> HomeScreen(open)
                         Tab.Translate -> TranslateScreen()
+                        Tab.Conversation -> ConversationScreen()
                         else -> Placeholder(tab.label)
                     }
                 }

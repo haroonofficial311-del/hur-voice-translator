@@ -22,7 +22,13 @@ private val speechTags = mapOf(
 
 /** Uses the phone's own speech screen, so this app never records audio itself. */
 @Composable
-fun MicButton(code: String, onText: (String) -> Unit, onMessage: (String) -> Unit) {
+fun MicButton(
+    code: String,
+    onText: (String) -> Unit,
+    onMessage: (String) -> Unit,
+    label: String = "🎤 Speak",
+    enabled: Boolean = true
+) {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val words = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (result.resultCode == Activity.RESULT_OK && words != null) onText(words)
@@ -30,6 +36,7 @@ fun MicButton(code: String, onText: (String) -> Unit, onMessage: (String) -> Uni
     }
     Button(
         modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+        enabled = enabled,
         onClick = {
             if (code == "auto") {
                 onMessage("To speak, first choose your language in From.")
@@ -43,7 +50,7 @@ fun MicButton(code: String, onText: (String) -> Unit, onMessage: (String) -> Uni
                 }
             }
         }
-    ) { Text("🎤 Speak") }
+    ) { Text(label) }
 }
 
 @Composable

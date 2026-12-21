@@ -113,7 +113,7 @@ fun TranslateScreen() {
 }
 
 @Composable
-private fun LanguagePicker(label: String, code: String, allowAuto: Boolean, pick: (String) -> Unit) {
+fun LanguagePicker(label: String, code: String, allowAuto: Boolean, pick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         OutlinedButton({ open = true }, Modifier.fillMaxWidth()) { Text("$label: ${nameOf(code)}") }
