@@ -1,0 +1,62 @@
+package com.hur.translator.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.*
+
+private enum class Tab(val label: String, val icon: ImageVector) {
+    Home("Home", Icons.Filled.Home),
+    Translate("Translate", Icons.Filled.Edit),
+    Conversation("Conversation", Icons.Filled.Person),
+    History("History", Icons.Filled.DateRange),
+    Settings("Settings", Icons.Filled.Settings)
+}
+
+@Composable
+fun HurApp() {
+    val nav = rememberNavController()
+    val entry by nav.currentBackStackEntryAsState()
+    Scaffold(bottomBar = {
+        NavigationBar {
+            Tab.entries.forEach { tab ->
+                NavigationBarItem(
+                    selected = entry?.destination?.route == tab.name,
+                    onClick = {
+                        nav.navigate(tab.name) {
+                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    icon = { Icon(tab.icon, contentDescription = null) },
+                    label = { Text(tab.label, maxLines = 1, style = MaterialTheme.typography.labelSmall) }
+                )
+            }
+        }
+    }) { padding ->
+        NavHost(nav, startDestination = Tab.Home.name, Modifier.padding(padding)) {
+            Tab.entries.forEach { tab -> composable(tab.name) { Placeholder(tab.label) } }
+        }
+    }
+}
+
+/** Temporary screen, replaced phase by phase. */
+@Composable
+private fun Placeholder(title: String) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(title, style = MaterialTheme.typography.headlineMedium)
+        Text("This screen is not built yet.")
+    }
+}
