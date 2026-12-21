@@ -48,6 +48,7 @@ fun HurApp() {
                 composable(tab.name) {
                     when (tab) {
                         Tab.Home -> HomeScreen(open)
+                        Tab.History -> HistoryScreen()
                         Tab.Translate -> TranslateScreen()
                         Tab.Conversation -> ConversationScreen()
                         else -> Placeholder(tab.label)

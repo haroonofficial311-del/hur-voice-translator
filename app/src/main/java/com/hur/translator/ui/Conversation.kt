@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.hur.translator.core.History
 import com.hur.translator.core.MlKitEngine
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -22,7 +23,7 @@ fun ConversationScreen() {
     var langA by rememberSaveable { mutableStateOf("ur") }
     var langB by rememberSaveable { mutableStateOf("en") }
     var flipped by rememberSaveable { mutableStateOf(false) }
-    // Each turn is: speaker, original words, translation, translation language. Kept only while the app is open.
+    // Each turn is: speaker, original words, translation, translation language. Also saved in History.
     var turns by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -48,6 +49,7 @@ fun ConversationScreen() {
                 listOf(from, to).distinct().filter { it != "en" && it !in have }
                     .forEach { MlKitEngine.download(it) }
                 val result = MlKitEngine.translate(words, from, to)
+                History.add(from, to, words, result)
                 turns = ArrayList(turns + listOf(speaker, words, result, to).joinToString(SEP))
                 message = ""
                 speak(result, to)

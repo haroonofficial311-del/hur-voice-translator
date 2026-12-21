@@ -12,12 +12,13 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.hur.translator.core.History
 import com.hur.translator.core.MlKitEngine
 import kotlinx.coroutines.launch
 
 private const val AUTO = "auto"
 
-private fun nameOf(code: String) =
+fun nameOf(code: String) =
     MlKitEngine.languages.firstOrNull { it.code == code }?.name ?: "Detect language"
 
 @Composable
@@ -79,6 +80,7 @@ fun TranslateScreen() {
                             installed = MlKitEngine.downloaded()
                         }
                         output = MlKitEngine.translate(text, source, target)
+                        History.add(source, target, text, output)
                         message = "${nameOf(source)} to ${nameOf(target)}"
                     }
                 }
