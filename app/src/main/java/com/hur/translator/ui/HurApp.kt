@@ -46,7 +46,11 @@ fun HurApp() {
         NavHost(nav, startDestination = Tab.Home.name, Modifier.padding(padding)) {
             Tab.entries.forEach { tab ->
                 composable(tab.name) {
-                    if (tab == Tab.Home) HomeScreen(open) else Placeholder(tab.label)
+                    when (tab) {
+                        Tab.Home -> HomeScreen(open)
+                        Tab.Translate -> TranslateScreen()
+                        else -> Placeholder(tab.label)
+                    }
                 }
             }
         }

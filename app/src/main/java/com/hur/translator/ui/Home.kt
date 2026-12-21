@@ -30,7 +30,7 @@ fun HomeScreen(open: (String) -> Unit) {
             }
             IconButton(onClick = { open("Settings") }) { Icon(Icons.Filled.Settings, "Settings") }
         }
-        Text("Offline: no languages downloaded yet", color = MaterialTheme.colorScheme.primary)
+        Text("Works offline after languages are downloaded", color = MaterialTheme.colorScheme.primary)
 
         Card(onClick = { open("Translate") }, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
