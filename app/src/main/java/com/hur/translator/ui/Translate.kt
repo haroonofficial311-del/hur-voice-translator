@@ -52,6 +52,7 @@ fun TranslateScreen() {
             onClick = { from = to.also { to = from }; input = output.ifEmpty { input }; output = "" }
         ) { Text("Swap languages") }
 
+        MicButton(from, { input = it; output = ""; message = "Check the words, then tap Translate." }) { message = it }
         OutlinedTextField(
             input, { input = it; output = ""; message = "" },
             Modifier.fillMaxWidth(), label = { Text("Type or paste text") }, minLines = 3
@@ -90,6 +91,7 @@ fun TranslateScreen() {
         if (output.isNotEmpty()) {
             Card(Modifier.fillMaxWidth()) { Text(output, Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge) }
             Text("Translated by Google", style = MaterialTheme.typography.bodySmall)
+            ListenControls(output, to) { message = it }
             Row {
                 TextButton({ clipboard.setText(AnnotatedString(output)) }) { Text("Copy") }
                 TextButton({

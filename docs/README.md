@@ -7,7 +7,7 @@ Status: written but NOT compiled or tested.
 3. Press Run. Expected: five tabs, each showing a placeholder.
 
 ## Privacy now
-Uses internet to download languages. Text is translated on the phone. Google ML Kit sends diagnostics and usage metrics to Google. Backups disabled.
+Uses internet to download languages. Text is translated on the phone. Google ML Kit sends diagnostics and usage metrics to Google. Backups disabled. Voice input and output use the phone's speech services, which may send audio or text to their provider.
 
 ## Open issues
 - ML Kit Translation has no Punjabi or Pashto.
