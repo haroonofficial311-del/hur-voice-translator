@@ -40,29 +40,7 @@ fun TranslateScreen() {
             message = "That did not work. Check internet and free storage, then try again."
         } finally { busy = false }
     }
-    LaunchedEffect(Unit) { work { installed = MlKitEngine.downloaded() } }
-
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        LanguagePicker("From", from, true) { from = it; output = ""; message = "" }
-        LanguagePicker("To", to, false) { to = it; output = ""; message = "" }
-        TextButton(
-            enabled = from != AUTO && !busy,
-            onClick = { from = to.also { to = from }; input = output.ifEmpty { input }; output = "" }
-        ) { Text("Swap languages") }
-
-        MicButton(from, { input = it; output = ""; message = "Check the words, then tap Translate." }, { message = it })
-        OutlinedTextField(
-            input, { input = it; output = ""; message = "" },
-            Modifier.fillMaxWidth(), label = { Text("Type or paste text") }, minLines = 3
-        )
-        Button(
-            enabled = input.isNotBlank() && !busy,
-            modifier = Modifier.fillMaxWidth(),
-            onClick = {
-                val text = input
+    fun translate(text: String) {
                 val target = to
                 val chosen = from
                 message = ""
@@ -84,7 +62,30 @@ fun TranslateScreen() {
                         message = "${nameOf(source)} to ${nameOf(target)}"
                     }
                 }
-            }
+    }
+
+    LaunchedEffect(Unit) { work { installed = MlKitEngine.downloaded() } }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        LanguagePicker("From", from, true) { from = it; output = ""; message = "" }
+        LanguagePicker("To", to, false) { to = it; output = ""; message = "" }
+        TextButton(
+            enabled = from != AUTO && !busy,
+            onClick = { from = to.also { to = from }; input = output.ifEmpty { input }; output = "" }
+        ) { Text("Swap languages") }
+
+        MicButton(from, { input = it; translate(it) }, { message = it }, enabled = !busy)
+        OutlinedTextField(
+            input, { input = it; output = ""; message = "" },
+            Modifier.fillMaxWidth(), label = { Text("Type or paste text") }, minLines = 3
+        )
+        Button(
+            enabled = input.isNotBlank() && !busy,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { translate(input) }
         ) { Text("Translate") }
         Text("The first use of a language downloads it and may use mobile data.", style = MaterialTheme.typography.bodySmall)
 

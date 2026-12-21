@@ -15,7 +15,7 @@ import androidx.navigation.compose.*
 private enum class Tab(val label: String, val icon: ImageVector) {
     Home("Home", Icons.Filled.Home),
     Translate("Translate", Icons.Filled.Edit),
-    Conversation("Conversation", Icons.Filled.Person),
+    Conversation("Talk", Icons.Filled.Person),
     History("History", Icons.Filled.DateRange),
     Settings("Settings", Icons.Filled.Settings)
 }

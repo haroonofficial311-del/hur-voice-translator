@@ -1,8 +1,11 @@
 package com.hur.translator.ui
 
-import android.app.Activity
-import android.content.ActivityNotFoundException
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.SpeechRecognizer
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,7 +23,7 @@ private val speechTags = mapOf(
     "hi" to "hi-IN", "fa" to "fa-IR", "zh" to "zh-CN"
 )
 
-/** Uses the phone's own speech screen, so this app never records audio itself. */
+/** Listens inside the app, using the phone's speech service, and shows words as they arrive. */
 @Composable
 fun MicButton(
     code: String,
@@ -29,28 +32,86 @@ fun MicButton(
     label: String = "🎤 Speak",
     enabled: Boolean = true
 ) {
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val words = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
-        if (result.resultCode == Activity.RESULT_OK && words != null) onText(words)
-        else onMessage("No speech was received. Try again.")
+    val context = LocalContext.current
+    var recognizer by remember { mutableStateOf<SpeechRecognizer?>(null) }
+    var live by remember { mutableStateOf("") }
+    val deliver by rememberUpdatedState(onText)
+    val report by rememberUpdatedState(onMessage)
+
+    fun finish() {
+        recognizer?.destroy()
+        recognizer = null
+        live = ""
     }
-    Button(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-        enabled = enabled,
-        onClick = {
-            if (code == "auto") {
-                onMessage("To speak, first choose your language in From.")
-            } else {
-                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, speechTags[code] ?: code)
-                    .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                try { launcher.launch(intent) } catch (e: ActivityNotFoundException) {
-                    onMessage("This phone has no voice typing service. Install or enable one.")
+    DisposableEffect(Unit) { onDispose { recognizer?.destroy() } }
+
+    fun words(bundle: Bundle?) =
+        bundle?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+
+    fun start() {
+        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+            report("This phone has no speech service. Install Speech Services by Google from the Play Store.")
+            return
+        }
+        val created = SpeechRecognizer.createSpeechRecognizer(context)
+        created.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) { live = "Listening… speak now" }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+            override fun onPartialResults(partialResults: Bundle?) {
+                val text = words(partialResults)
+                if (text.isNotEmpty()) live = text
+            }
+            override fun onResults(results: Bundle?) {
+                val text = words(results)
+                finish()
+                if (text.isNotEmpty()) deliver(text) else report("No speech was heard. Try again.")
+            }
+            override fun onError(error: Int) {
+                finish()
+                report(when (error) {
+                    1, 2 -> "Speech needs a better internet connection."
+                    3 -> "The microphone could not record. Close other apps using it."
+                    6, 7 -> "No speech was understood. Speak closer to the phone."
+                    8 -> "The speech service is busy. Wait a moment."
+                    9 -> "Allow microphone access for HUR and for your speech service."
+                    12, 13 -> "Your speech service does not offer this language right now."
+                    else -> "Speech service error $error. Update Speech Services by Google."
+                })
+            }
+        })
+        recognizer = created
+        created.startListening(
+            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, speechTags[code] ?: code)
+                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+        )
+    }
+
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) start()
+        else report("HUR needs the microphone to hear you. Allow it in Settings, Apps, HUR, Permissions.")
+    }
+
+    Column {
+        Button(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+            enabled = enabled || recognizer != null,
+            onClick = {
+                when {
+                    recognizer != null -> recognizer?.stopListening()
+                    code == "auto" -> report("To speak, first choose your language in From.")
+                    context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED -> start()
+                    else -> permission.launch(Manifest.permission.RECORD_AUDIO)
                 }
             }
-        }
-    ) { Text(label) }
+        ) { Text(if (recognizer != null) "⏹ Stop listening" else label) }
+        if (live.isNotEmpty()) Text(live, style = MaterialTheme.typography.titleMedium)
+    }
 }
 
 @Composable
