@@ -24,18 +24,19 @@ private enum class Tab(val label: String, val icon: ImageVector) {
 fun HurApp() {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
+    val open: (String) -> Unit = { route ->
+        nav.navigate(route) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
     Scaffold(bottomBar = {
         NavigationBar {
             Tab.entries.forEach { tab ->
                 NavigationBarItem(
                     selected = entry?.destination?.route == tab.name,
-                    onClick = {
-                        nav.navigate(tab.name) {
-                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onClick = { open(tab.name) },
                     icon = { Icon(tab.icon, contentDescription = null) },
                     label = { Text(tab.label, maxLines = 1, style = MaterialTheme.typography.labelSmall) }
                 )
@@ -43,7 +44,11 @@ fun HurApp() {
         }
     }) { padding ->
         NavHost(nav, startDestination = Tab.Home.name, Modifier.padding(padding)) {
-            Tab.entries.forEach { tab -> composable(tab.name) { Placeholder(tab.label) } }
+            Tab.entries.forEach { tab ->
+                composable(tab.name) {
+                    if (tab == Tab.Home) HomeScreen(open) else Placeholder(tab.label)
+                }
+            }
         }
     }
 }
